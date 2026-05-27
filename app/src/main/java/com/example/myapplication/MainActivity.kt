@@ -190,7 +190,47 @@ class MainActivity : ComponentActivity() {
                                         speedText = speedText,
                                         onSpeedTextChange = { speedText = it },
                                         onStartWalkingClick = {
-                                            statusText = "直線步行模式 UI 已建立，下一版會實作移動邏輯"
+                                            val start = parseCoordinate(startCoordinateText)
+                                            val end = parseCoordinate(endCoordinateText)
+                                            val speed = speedText.toDoubleOrNull()
+
+                                            if (start == null) {
+                                                statusText = "起點格式錯誤"
+                                            } else if (end == null) {
+                                                statusText = "終點格式錯誤"
+                                            } else if (speed == null || speed <= 0.0) {
+                                                statusText = "速度格式錯誤，請輸入大於 0 的數字，例如 1.2"
+                                            } else {
+                                                val startLat = start.first
+                                                val startLng = start.second
+                                                val endLat = end.first
+                                                val endLng = end.second
+
+                                                mockStateText = "步行模擬中"
+                                                currentMockCoordinateText = formatCoordinate(startLat, startLng)
+                                                statusText = "開始直線步行模擬"
+
+                                                mockLocationController.startWalkingSimulation(
+                                                    startLatitude = startLat,
+                                                    startLongitude = startLng,
+                                                    endLatitude = endLat,
+                                                    endLongitude = endLng,
+                                                    speedMetersPerSecond = speed,
+                                                    intervalMillis = selectedIntervalMillis,
+                                                    onLocationUpdated = { lat, lng ->
+                                                        runOnUiThread {
+                                                            currentMockCoordinateText = formatCoordinate(lat, lng)
+                                                        }
+                                                    },
+                                                    onArrived = {
+                                                        runOnUiThread {
+                                                            mockStateText = "已抵達"
+                                                            currentMockCoordinateText = formatCoordinate(endLat, endLng)
+                                                            statusText = "已抵達終點：${formatCoordinate(endLat, endLng)}"
+                                                        }
+                                                    }
+                                                )
+                                            }
                                         }
                                     )
                                 }
