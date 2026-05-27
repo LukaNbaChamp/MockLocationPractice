@@ -41,7 +41,11 @@ class MockLocationController(private val context: Context) {
         locationManager.setTestProviderEnabled(provider, true)
     }
 
-    fun startMockLocation(latitude: Double, longitude: Double) {
+    fun startMockLocation(
+        latitude: Double,
+        longitude: Double,
+        intervalMillis: Long = 2000L
+    ) {
         stopMockLocation()
 
         setupMockProvider()
@@ -49,7 +53,7 @@ class MockLocationController(private val context: Context) {
         mockJob = CoroutineScope(Dispatchers.Default).launch {
             while (isActive) {
                 setMockLocationOnce(latitude, longitude)
-                delay(2000)
+                delay(intervalMillis)
             }
         }
     }

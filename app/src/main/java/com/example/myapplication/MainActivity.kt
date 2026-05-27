@@ -35,6 +35,8 @@ import java.util.Locale
 
 import android.content.Context
 
+import androidx.compose.foundation.layout.Row
+
 class MainActivity : ComponentActivity() {
 
     private lateinit var mockLocationController: MockLocationController
@@ -49,6 +51,7 @@ class MainActivity : ComponentActivity() {
             var statusText by mutableStateOf("請輸入座標，例如：25.001,120.002")
             var mockStateText by mutableStateOf("已停止")
             var currentMockCoordinateText by mutableStateOf("-")
+            var selectedIntervalMillis by mutableStateOf(2000L)
 
             MaterialTheme {
                 Surface(
@@ -79,7 +82,7 @@ class MainActivity : ComponentActivity() {
                             )
 
                             Text(
-                                text = "更新頻率：每 2 秒",
+                                text = "更新頻率：每 ${selectedIntervalMillis / 1000} 秒",
                                 modifier = Modifier.padding(top = 8.dp)
                             )
 
@@ -97,6 +100,34 @@ class MainActivity : ComponentActivity() {
                                     .fillMaxWidth()
                                     .padding(top = 24.dp)
                             )
+
+                            Text(
+                                text = "選擇更新頻率",
+                                modifier = Modifier.padding(top = 16.dp)
+                            )
+
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 8.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(
+                                    1000L to "1秒",
+                                    2000L to "2秒",
+                                    5000L to "5秒",
+                                    10000L to "10秒"
+                                ).forEach { option ->
+                                    OutlinedButton(
+                                        onClick = {
+                                            selectedIntervalMillis = option.first
+                                        },
+                                        modifier = Modifier.weight(1f)
+                                    ) {
+                                        Text(option.second)
+                                    }
+                                }
+                            }
 
                             Button(
                                 onClick = {
@@ -144,21 +175,18 @@ class MainActivity : ComponentActivity() {
                                     val longitude = result.second
 
                                     try {
-                                        mockLocationController.startMockLocation(
-                                            latitude = latitude,
-                                            longitude = longitude
-                                        )
-
                                         val formatted = formatCoordinate(latitude, longitude)
 
                                         mockLocationController.startMockLocation(
                                             latitude = latitude,
-                                            longitude = longitude
+                                            longitude = longitude,
+                                            intervalMillis = selectedIntervalMillis
+
                                         )
 
                                         mockStateText = "模擬中"
                                         currentMockCoordinateText = formatted
-                                        statusText = "開始持續模擬：$formatted"
+                                        statusText = "開始持續模擬：$formatted，每 ${selectedIntervalMillis / 1000} 秒更新一次"
 
                                     } catch (e: SecurityException) {
                                         statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
