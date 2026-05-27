@@ -58,6 +58,76 @@ class MockLocationController(private val context: Context) {
         }
     }
 
+    fun startWalkingSimulation(
+        startLatitude: Double,
+        startLongitude: Double,
+        endLatitude: Double,
+        endLongitude: Double,
+        speedMetersPerSecond: Double,
+        intervalMillis: Long = 2000L,
+        onLocationUpdated: ((Double, Double) -> Unit)? = null,
+        onArrived: (() -> Unit)? = null
+    ) {
+        stopMockLocation()
+
+        setupMockProvider()
+
+        val totalDistance = distanceInMeters(
+            startLatitude,
+            startLongitude,
+            endLatitude,
+            endLongitude
+        )
+
+        if (totalDistance <= 0.5) {
+            setMockLocationOnce(endLatitude, endLongitude)
+            onLocationUpdated?.invoke(endLatitude, endLongitude)
+            onArrived?.invoke()
+            return
+        }
+
+        val stepDistance = speedMetersPerSecond * (intervalMillis / 1000.0)
+        var traveledDistance = 0.0
+
+        mockJob = CoroutineScope(Dispatchers.Default).launch {
+            while (isActive) {
+                val progress = (traveledDistance / totalDistance).coerceIn(0.0, 1.0)
+
+                val currentLatitude = startLatitude + (endLatitude - startLatitude) * progress
+                val currentLongitude = startLongitude + (endLongitude - startLongitude) * progress
+
+                setMockLocationOnce(currentLatitude, currentLongitude)
+                onLocationUpdated?.invoke(currentLatitude, currentLongitude)
+
+                if (progress >= 1.0) {
+                    onArrived?.invoke()
+                    stopMockLocation()
+                    break
+                }
+
+                traveledDistance += stepDistance
+                delay(intervalMillis)
+            }
+        }
+    }
+
+    private fun distanceInMeters(
+        lat1: Double,
+        lon1: Double,
+        lat2: Double,
+        lon2: Double
+    ): Double {
+        val result = FloatArray(1)
+        Location.distanceBetween(
+            lat1,
+            lon1,
+            lat2,
+            lon2,
+            result
+        )
+        return result[0].toDouble()
+    }
+
     private fun setMockLocationOnce(latitude: Double, longitude: Double) {
         val location = Location(provider).apply {
             this.latitude = latitude

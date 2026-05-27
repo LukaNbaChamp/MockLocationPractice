@@ -28,15 +28,19 @@ import androidx.compose.material3.OutlinedButton
 
 import android.content.ClipboardManager
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.OutlinedButton
+
 import java.util.Locale
 
 import android.content.Context
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.runtime.Composable
 
+
+enum class SimulationMode {
+    POINT,
+    WALKING
+}
 class MainActivity : ComponentActivity() {
 
     private lateinit var mockLocationController: MockLocationController
@@ -53,6 +57,11 @@ class MainActivity : ComponentActivity() {
             var currentMockCoordinateText by mutableStateOf("-")
             var selectedIntervalMillis by mutableStateOf(2000L)
 
+            var simulationMode by mutableStateOf(SimulationMode.POINT)
+            var startCoordinateText by mutableStateOf("25.033,121.564")
+            var endCoordinateText by mutableStateOf("25.034,121.565")
+            var speedText by mutableStateOf("1.2")
+
             MaterialTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize()
@@ -63,7 +72,10 @@ class MainActivity : ComponentActivity() {
                             .padding(horizontal = 32.dp)
                     ) {
                         Column(
-                            modifier = Modifier.align(Alignment.Center),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .align(Alignment.TopCenter)
+                                .padding(top = 170.dp),
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
@@ -86,136 +98,114 @@ class MainActivity : ComponentActivity() {
                                 modifier = Modifier.padding(top = 8.dp)
                             )
 
-                            OutlinedTextField(
-                                value = coordinateText,
-                                onValueChange = { coordinateText = it },
-                                label = {
-                                    Text("緯度,經度")
-                                },
-                                placeholder = {
-                                    Text("25.001,120.002")
-                                },
-                                singleLine = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 24.dp)
-                            )
-
-                            Text(
-                                text = "選擇更新頻率",
-                                modifier = Modifier.padding(top = 16.dp)
-                            )
-
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .padding(top = 8.dp),
+                                    .padding(top = 24.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                listOf(
-                                    1000L to "1秒",
-                                    2000L to "2秒",
-                                    5000L to "5秒",
-                                    10000L to "10秒"
-                                ).forEach { option ->
-                                    OutlinedButton(
-                                        onClick = {
-                                            selectedIntervalMillis = option.first
-                                        },
-                                        modifier = Modifier.weight(1f)
-                                    ) {
-                                        Text(option.second)
-                                    }
+                                Button(
+                                    onClick = { simulationMode = SimulationMode.POINT },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(52.dp)
+                                ) {
+                                    Text("單點模擬")
+                                }
+
+                                Button(
+                                    onClick = { simulationMode = SimulationMode.WALKING },
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .height(52.dp)
+                                ) {
+                                    Text("直線步行")
                                 }
                             }
 
-                            Button(
-                                onClick = {
-                                    val clipboardText = getClipboardText()
+                            when (simulationMode) {
+                                SimulationMode.POINT -> {
+                                    PointModeContent(
+                                        coordinateText = coordinateText,
+                                        onCoordinateTextChange = { coordinateText = it },
+                                        selectedIntervalMillis = selectedIntervalMillis,
+                                        onIntervalSelected = { selectedIntervalMillis = it },
+                                        onPasteClick = {
+                                            val clipboardText = getClipboardText()
 
-                                    if (clipboardText == null) {
-                                        statusText = "剪貼簿沒有文字"
-                                        return@Button
-                                    }
+                                            if (clipboardText == null) {
+                                                statusText = "剪貼簿沒有文字"
+                                            } else {
+                                                val result = parseCoordinate(clipboardText)
 
-                                    val result = parseCoordinate(clipboardText)
+                                                if (result == null) {
+                                                    statusText = "剪貼簿格式錯誤，請使用：25.001,120.002"
+                                                } else {
+                                                    val latitude = result.first
+                                                    val longitude = result.second
 
-                                    if (result == null) {
-                                        statusText = "剪貼簿格式錯誤，請使用：25.001,120.002"
-                                        return@Button
-                                    }
+                                                    coordinateText = formatCoordinate(latitude, longitude)
+                                                    statusText = "已貼上座標"
+                                                }
+                                            }
+                                        },
+                                        onStartClick = {
+                                            val result = parseCoordinate(coordinateText)
 
-                                    val latitude = result.first
-                                    val longitude = result.second
+                                            if (result == null) {
+                                                statusText = "格式錯誤，請輸入：25.001,120.002"
+                                            } else {
+                                                val latitude = result.first
+                                                val longitude = result.second
 
-                                    coordinateText = formatCoordinate(latitude, longitude)
-                                    statusText = "已貼上座標"
-                                },
-                                modifier = Modifier
-                                    .padding(top = 36.dp)
-                                    .fillMaxWidth()
-                                    .height(56.dp)
+                                                try {
+                                                    val formatted = formatCoordinate(latitude, longitude)
 
-                            ) {
-                                Text("從剪貼簿貼上")
+                                                    mockLocationController.startMockLocation(
+                                                        latitude = latitude,
+                                                        longitude = longitude,
+                                                        intervalMillis = selectedIntervalMillis
+                                                    )
+
+                                                    mockStateText = "模擬中"
+                                                    currentMockCoordinateText = formatted
+                                                    statusText = "開始持續模擬：$formatted，每 ${selectedIntervalMillis / 1000} 秒更新一次"
+
+                                                } catch (e: SecurityException) {
+                                                    statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
+                                                } catch (e: Exception) {
+                                                    statusText = "設定失敗：${e.message}"
+                                                }
+                                            }
+                                        }
+                                    )
+                                }
+
+                                SimulationMode.WALKING -> {
+                                    WalkingModeContent(
+                                        startCoordinateText = startCoordinateText,
+                                        onStartCoordinateTextChange = { startCoordinateText = it },
+                                        endCoordinateText = endCoordinateText,
+                                        onEndCoordinateTextChange = { endCoordinateText = it },
+                                        speedText = speedText,
+                                        onSpeedTextChange = { speedText = it },
+                                        onStartWalkingClick = {
+                                            statusText = "直線步行模式 UI 已建立，下一版會實作移動邏輯"
+                                        }
+                                    )
+                                }
                             }
-
-                            Spacer(modifier = Modifier.height(12.dp))
-
-                            Button(
-                                onClick = {
-                                    val result = parseCoordinate(coordinateText)
-
-                                    if (result == null) {
-                                        statusText = "格式錯誤，請輸入：25.001,120.002"
-                                        return@Button
-                                    }
-
-                                    val latitude = result.first
-                                    val longitude = result.second
-
-                                    try {
-                                        val formatted = formatCoordinate(latitude, longitude)
-
-                                        mockLocationController.startMockLocation(
-                                            latitude = latitude,
-                                            longitude = longitude,
-                                            intervalMillis = selectedIntervalMillis
-
-                                        )
-
-                                        mockStateText = "模擬中"
-                                        currentMockCoordinateText = formatted
-                                        statusText = "開始持續模擬：$formatted，每 ${selectedIntervalMillis / 1000} 秒更新一次"
-
-                                    } catch (e: SecurityException) {
-                                        statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
-                                    } catch (e: Exception) {
-                                        statusText = "設定失敗：${e.message}"
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(56.dp)
-                            ) {
-                                Text("更新並開始模擬")
-                            }
-
-                            Text(
-                                text = statusText,
-                                modifier = Modifier.padding(top = 16.dp)
-                            )
                         }
 
                         OutlinedButton(
                             onClick = {
                                 mockLocationController.stopMockLocation()
                                 mockStateText = "已停止"
-                                statusText = "已停止模擬位置"
+                                statusText = "已停止模擬"
                             },
                             modifier = Modifier
                                 .align(Alignment.BottomCenter)
-                                .padding(bottom = 86.dp, start = 16.dp, end = 16.dp) // 1. 先推開四周的距離
+                                .padding(bottom = 48.dp)
                                 .fillMaxWidth()
                                 .height(56.dp)
                         ) {
@@ -347,5 +337,127 @@ class MainActivity : ComponentActivity() {
             latitude,
             longitude
         )
+    }
+}
+@Composable
+fun PointModeContent(
+    coordinateText: String,
+    onCoordinateTextChange: (String) -> Unit,
+    selectedIntervalMillis: Long,
+    onIntervalSelected: (Long) -> Unit,
+    onPasteClick: () -> Unit,
+    onStartClick: () -> Unit
+) {
+    OutlinedTextField(
+        value = coordinateText,
+        onValueChange = onCoordinateTextChange,
+        label = { Text("緯度,經度") },
+        placeholder = { Text("25.001,120.002") },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 24.dp)
+    )
+
+    Text(
+        text = "選擇更新頻率",
+        modifier = Modifier.padding(top = 16.dp)
+    )
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        listOf(
+            1000L to "1秒",
+            2000L to "2秒",
+            5000L to "5秒",
+            10000L to "10秒"
+        ).forEach { option ->
+            OutlinedButton(
+                onClick = { onIntervalSelected(option.first) },
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(option.second)
+            }
+        }
+    }
+
+    Button(
+        onClick = onPasteClick,
+        modifier = Modifier
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .height(56.dp)
+    ) {
+        Text("從剪貼簿貼上")
+    }
+
+    Spacer(modifier = Modifier.height(12.dp))
+
+    Button(
+        onClick = onStartClick,
+        modifier = Modifier
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .height(56.dp)
+    ) {
+        Text("更新並開始模擬")
+    }
+}
+
+@Composable
+fun WalkingModeContent(
+    startCoordinateText: String,
+    onStartCoordinateTextChange: (String) -> Unit,
+    endCoordinateText: String,
+    onEndCoordinateTextChange: (String) -> Unit,
+    speedText: String,
+    onSpeedTextChange: (String) -> Unit,
+    onStartWalkingClick: () -> Unit
+) {
+    OutlinedTextField(
+        value = startCoordinateText,
+        onValueChange = onStartCoordinateTextChange,
+        label = { Text("起點座標") },
+        placeholder = { Text("25.033,121.564") },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 24.dp)
+    )
+
+    OutlinedTextField(
+        value = endCoordinateText,
+        onValueChange = onEndCoordinateTextChange,
+        label = { Text("終點座標") },
+        placeholder = { Text("25.034,121.565") },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+    )
+
+    OutlinedTextField(
+        value = speedText,
+        onValueChange = onSpeedTextChange,
+        label = { Text("速度 m/s") },
+        placeholder = { Text("1.2") },
+        singleLine = true,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 12.dp)
+    )
+
+    Button(
+        onClick = onStartWalkingClick,
+        modifier = Modifier
+            .padding(top = 16.dp)
+            .fillMaxWidth()
+            .height(56.dp)
+    ) {
+        Text("開始直線步行")
     }
 }
