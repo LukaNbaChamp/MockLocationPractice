@@ -26,6 +26,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.OutlinedButton
 
+import android.content.ClipboardManager
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.OutlinedButton
+import java.util.Locale
+
+import android.content.Context
+
 class MainActivity : ComponentActivity() {
 
     private lateinit var mockLocationController: MockLocationController
@@ -43,70 +52,105 @@ class MainActivity : ComponentActivity() {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    Column(
+                    Box(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 32.dp),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally
+                            .padding(horizontal = 32.dp)
                     ) {
-                        Text(
-                            text = "Mock Location Practice",
-                            style = MaterialTheme.typography.titleLarge
-                        )
-
-                        OutlinedTextField(
-                            value = coordinateText,
-                            onValueChange = { coordinateText = it },
-                            label = {
-                                Text("緯度,經度")
-                            },
-                            placeholder = {
-                                Text("25.001,120.002")
-                            },
-                            singleLine = true,
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number
-                            ),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(top = 30.dp)
-                        )
-
-                        Button(
-                            onClick = {
-                                val result = parseCoordinate(coordinateText)
-
-                                if (result == null) {
-                                    statusText = "格式錯誤，請輸入：25.001,120.002"
-                                    return@Button
-                                }
-
-                                val latitude = result.first
-                                val longitude = result.second
-
-                                try {
-                                    mockLocationController.setMockLocation(
-                                        latitude = latitude,
-                                        longitude = longitude
-                                    )
-
-                                    statusText = "已設定位置：$latitude, $longitude"
-                                } catch (e: SecurityException) {
-                                    statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
-                                } catch (e: Exception) {
-                                    statusText = "設定失敗：${e.message}"
-                                }
-                            },
-                            modifier = Modifier
-                                .padding(top = 30.dp)
-                                .fillMaxWidth()
-                                .height(56.dp)
-
+                        Column(
+                            modifier = Modifier.align(Alignment.Center),
+                            horizontalAlignment = Alignment.CenterHorizontally
                         ) {
-                            Text("設定座標")
+                            Text(
+                                text = "Mock Location Practice",
+                                style = MaterialTheme.typography.titleLarge
+                            )
+
+                            OutlinedTextField(
+                                value = coordinateText,
+                                onValueChange = { coordinateText = it },
+                                label = {
+                                    Text("緯度,經度")
+                                },
+                                placeholder = {
+                                    Text("25.001,120.002")
+                                },
+                                singleLine = true,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(top = 24.dp)
+                            )
+
+                            Button(
+                                onClick = {
+                                    val clipboardText = getClipboardText()
+
+                                    if (clipboardText == null) {
+                                        statusText = "剪貼簿沒有文字"
+                                        return@Button
+                                    }
+
+                                    val result = parseCoordinate(clipboardText)
+
+                                    if (result == null) {
+                                        statusText = "剪貼簿格式錯誤，請使用：25.001,120.002"
+                                        return@Button
+                                    }
+
+                                    val latitude = result.first
+                                    val longitude = result.second
+
+                                    coordinateText = formatCoordinate(latitude, longitude)
+                                    statusText = "已貼上座標"
+                                },
+                                modifier = Modifier
+                                    .padding(top = 36.dp)
+                                    .fillMaxWidth()
+                                    .height(56.dp)
+
+                            ) {
+                                Text("從剪貼簿貼上")
+                            }
+
+                            Spacer(modifier = Modifier.height(12.dp))
+
+                            Button(
+                                onClick = {
+                                    val result = parseCoordinate(coordinateText)
+
+                                    if (result == null) {
+                                        statusText = "格式錯誤，請輸入：25.001,120.002"
+                                        return@Button
+                                    }
+
+                                    val latitude = result.first
+                                    val longitude = result.second
+
+                                    try {
+                                        mockLocationController.setMockLocation(
+                                            latitude = latitude,
+                                            longitude = longitude
+                                        )
+
+                                        statusText = "已設定位置：${formatCoordinate(latitude, longitude)}"
+                                    } catch (e: SecurityException) {
+                                        statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
+                                    } catch (e: Exception) {
+                                        statusText = "設定失敗：${e.message}"
+                                    }
+                                },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(56.dp)
+                            ) {
+                                Text("設定座標")
+                            }
+
+                            Text(
+                                text = statusText,
+                                modifier = Modifier.padding(top = 16.dp)
+                            )
                         }
-                        Spacer(modifier = Modifier.height(12.dp))
 
                         OutlinedButton(
                             onClick = {
@@ -114,16 +158,13 @@ class MainActivity : ComponentActivity() {
                                 statusText = "已停止模擬位置"
                             },
                             modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .padding(bottom = 86.dp, start = 16.dp, end = 16.dp) // 1. 先推開四周的距離
                                 .fillMaxWidth()
                                 .height(56.dp)
                         ) {
                             Text("停止模擬")
                         }
-
-                        Text(
-                            text = statusText,
-                            modifier = Modifier.padding(top = 16.dp)
-                        )
                     }
                 }
             }
@@ -131,19 +172,32 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun parseCoordinate(input: String): Pair<Double, Double>? {
-        val cleanedInput = input
-            .trim()
-            .removePrefix("(")
-            .removeSuffix(")")
+        val text = input.trim()
 
-        val parts = cleanedInput.split(",")
+        // 先嘗試 Decimal Degrees：34.049722, -118.240028
+        parseDecimalDegrees(text)?.let {
+            return it
+        }
+
+        // 再嘗試 DMS：34°02'59.0"N 118°14'24.1"W
+        parseDmsCoordinate(text)?.let {
+            return it
+        }
+
+        return null
+    }
+    private fun parseDecimalDegrees(input: String): Pair<Double, Double>? {
+        val parts = input
+            .trim()
+            .split(",", " ")
+            .filter { it.isNotBlank() }
 
         if (parts.size != 2) {
             return null
         }
 
-        val latitude = parts[0].trim().toDoubleOrNull()
-        val longitude = parts[1].trim().toDoubleOrNull()
+        val latitude = parts[0].toDoubleOrNull()
+        val longitude = parts[1].toDoubleOrNull()
 
         if (latitude == null || longitude == null) {
             return null
@@ -158,5 +212,84 @@ class MainActivity : ComponentActivity() {
         }
 
         return Pair(latitude, longitude)
+    }
+    private fun parseDmsCoordinate(input: String): Pair<Double, Double>? {
+        val regex = Regex(
+            pattern = """(\d{1,3})[°\s]+(\d{1,2})['’′\s]+(\d{1,2}(?:\.\d+)?)["”″\s]*([NSEW])""",
+            option = RegexOption.IGNORE_CASE
+        )
+
+        val matches = regex.findAll(input).toList()
+
+        if (matches.size != 2) {
+            return null
+        }
+
+        val first = dmsMatchToDecimal(matches[0]) ?: return null
+        val second = dmsMatchToDecimal(matches[1]) ?: return null
+
+        val latitude = when {
+            first.second == "N" || first.second == "S" -> first.first
+            second.second == "N" || second.second == "S" -> second.first
+            else -> return null
+        }
+
+        val longitude = when {
+            first.second == "E" || first.second == "W" -> first.first
+            second.second == "E" || second.second == "W" -> second.first
+            else -> return null
+        }
+
+        if (latitude !in -90.0..90.0) {
+            return null
+        }
+
+        if (longitude !in -180.0..180.0) {
+            return null
+        }
+
+        return Pair(latitude, longitude)
+    }
+
+    private fun dmsMatchToDecimal(match: MatchResult): Pair<Double, String>? {
+        val degrees = match.groupValues[1].toDoubleOrNull() ?: return null
+        val minutes = match.groupValues[2].toDoubleOrNull() ?: return null
+        val seconds = match.groupValues[3].toDoubleOrNull() ?: return null
+        val direction = match.groupValues[4].uppercase()
+
+        if (minutes !in 0.0..<60.0) {
+            return null
+        }
+
+        if (seconds !in 0.0..<60.0) {
+            return null
+        }
+
+        var decimal = degrees + minutes / 60.0 + seconds / 3600.0
+
+        if (direction == "S" || direction == "W") {
+            decimal *= -1
+        }
+
+        return Pair(decimal, direction)
+    }
+    private fun getClipboardText(): String? {
+        val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = clipboard.primaryClip ?: return null
+
+        if (clip.itemCount == 0) {
+            return null
+        }
+
+        return clip.getItemAt(0).coerceToText(this).toString()
+    }
+
+    private fun formatCoordinate(latitude: Double, longitude: Double): String {
+        return String.format(
+            Locale.US,
+            "%.3f,%.3f",
+            latitude,
+            longitude
+        )
     }
 }

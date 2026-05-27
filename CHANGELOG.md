@@ -70,3 +70,14 @@ Select mock location app → MockLocationPractice
 - 單一輸入欄位
 - 按鈕文字：`設定座標`
 - 狀態文字顯示在按鈕下方
+
+## v0.4
+- 新增停止模擬按鈕
+- 將設定座標按鈕加大
+- 兩顆按鈕改為滿版寬度，較容易點選
+
+## v0.5
+- 支援 DD / DMS 座標格式
+- 貼上後自動轉 Decimal Degrees
+- 設定座標可以成功
+- 停止模擬可以成功
