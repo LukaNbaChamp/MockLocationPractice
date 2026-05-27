@@ -26,3 +26,6 @@ local.properties
 # Keystore / secrets
 *.jks
 *.keystore
+
+#Other
+MockLocationPractice_VERSION.md

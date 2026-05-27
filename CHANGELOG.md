@@ -6,3 +6,67 @@
 - 使用 Kotlin
 - 使用 Empty Activity
 - 成功在模擬器啟動 App
+### 完成標準
+
+- Android Studio 沒有紅色錯誤
+- Gradle Sync 成功
+- 模擬器可以啟動
+- App 可以成功執行
+
+---
+
+## v0.2：加入 Mock Location 基礎功能
+
+### 完成內容
+
+- 新增 `MockLocationController.kt`
+- 在 `MainActivity.kt` 加入測試按鈕
+- 按鈕可設定固定座標
+- 測試座標使用台北 101：
+    - Latitude：`25.033964`
+    - Longitude：`121.564468`
+
+### 主要檔案分工
+
+| 檔案 | 用途 |
+| --- | --- |
+| `MainActivity.kt` | 畫面、按鈕、呼叫功能 |
+| `MockLocationController.kt` | 處理 mock location 邏輯 |
+| `AndroidManifest.xml` | 宣告 mock location 權限 |
+
+### 注意事項
+
+需要在 Android 開發人員選項中設定：
+
+```text
+Select mock location app → MockLocationPractice
+```
+
+---
+
+## v0.3：改成可輸入座標
+
+### 完成內容
+
+- 將固定台北 101 按鈕改成座標輸入框
+- 使用單一輸入框輸入座標
+- 支援格式：
+
+```text
+25.001,120.002
+```
+
+- 按下按鈕後設定 mock location
+- 加入基本格式檢查
+- 加入狀態文字：
+    - 設定成功
+    - 格式錯誤
+    - 權限錯誤
+    - 其他失敗訊息
+
+### 畫面設計
+
+- 輸入框與按鈕置中
+- 單一輸入欄位
+- 按鈕文字：`設定座標`
+- 狀態文字顯示在按鈕下方
