@@ -45,8 +45,10 @@ class MainActivity : ComponentActivity() {
         mockLocationController = MockLocationController(this)
 
         setContent {
-            var coordinateText by mutableStateOf("25.033964,121.564468")
+            var coordinateText by mutableStateOf("25.033,121.564")
             var statusText by mutableStateOf("請輸入座標，例如：25.001,120.002")
+            var mockStateText by mutableStateOf("已停止")
+            var currentMockCoordinateText by mutableStateOf("-")
 
             MaterialTheme {
                 Surface(
@@ -64,6 +66,21 @@ class MainActivity : ComponentActivity() {
                             Text(
                                 text = "Mock Location Practice",
                                 style = MaterialTheme.typography.titleLarge
+                            )
+
+                            Text(
+                                text = "目前狀態：$mockStateText",
+                                modifier = Modifier.padding(top = 16.dp)
+                            )
+
+                            Text(
+                                text = "目前座標：$currentMockCoordinateText",
+                                modifier = Modifier.padding(top = 8.dp)
+                            )
+
+                            Text(
+                                text = "更新頻率：每 2 秒",
+                                modifier = Modifier.padding(top = 8.dp)
                             )
 
                             OutlinedTextField(
@@ -132,7 +149,17 @@ class MainActivity : ComponentActivity() {
                                             longitude = longitude
                                         )
 
-                                        statusText = "開始持續模擬：${formatCoordinate(latitude, longitude)}"
+                                        val formatted = formatCoordinate(latitude, longitude)
+
+                                        mockLocationController.startMockLocation(
+                                            latitude = latitude,
+                                            longitude = longitude
+                                        )
+
+                                        mockStateText = "模擬中"
+                                        currentMockCoordinateText = formatted
+                                        statusText = "開始持續模擬：$formatted"
+
                                     } catch (e: SecurityException) {
                                         statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
                                     } catch (e: Exception) {
@@ -143,7 +170,7 @@ class MainActivity : ComponentActivity() {
                                     .fillMaxWidth()
                                     .height(56.dp)
                             ) {
-                                Text("開始模擬")
+                                Text("更新並開始模擬")
                             }
 
                             Text(
@@ -155,6 +182,7 @@ class MainActivity : ComponentActivity() {
                         OutlinedButton(
                             onClick = {
                                 mockLocationController.stopMockLocation()
+                                mockStateText = "已停止"
                                 statusText = "已停止模擬位置"
                             },
                             modifier = Modifier

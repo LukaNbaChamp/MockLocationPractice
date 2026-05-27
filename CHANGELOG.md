@@ -88,3 +88,9 @@ Select mock location app → MockLocationPractice
 - 停止模擬時取消 Coroutine Job
 - 停止模擬時移除 test provider
 - 按鈕文字由「設定座標」改為「開始模擬」
+
+## v0.7
+- 加入目前狀態顯示
+- 加入目前模擬座標顯示
+- 顯示更新頻率
+- 開始與停止模擬時同步更新畫面狀態
