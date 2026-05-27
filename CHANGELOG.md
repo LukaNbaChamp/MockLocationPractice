@@ -81,3 +81,10 @@ Select mock location app → MockLocationPractice
 - 貼上後自動轉 Decimal Degrees
 - 設定座標可以成功
 - 停止模擬可以成功
+
+## v0.6
+- 新增持續模擬模式
+- 開始模擬後每 2 秒重新送出目前座標
+- 停止模擬時取消 Coroutine Job
+- 停止模擬時移除 test provider
+- 按鈕文字由「設定座標」改為「開始模擬」

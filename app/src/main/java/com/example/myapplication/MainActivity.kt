@@ -127,12 +127,12 @@ class MainActivity : ComponentActivity() {
                                     val longitude = result.second
 
                                     try {
-                                        mockLocationController.setMockLocation(
+                                        mockLocationController.startMockLocation(
                                             latitude = latitude,
                                             longitude = longitude
                                         )
 
-                                        statusText = "已設定位置：${formatCoordinate(latitude, longitude)}"
+                                        statusText = "開始持續模擬：${formatCoordinate(latitude, longitude)}"
                                     } catch (e: SecurityException) {
                                         statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
                                     } catch (e: Exception) {
@@ -143,7 +143,7 @@ class MainActivity : ComponentActivity() {
                                     .fillMaxWidth()
                                     .height(56.dp)
                             ) {
-                                Text("設定座標")
+                                Text("開始模擬")
                             }
 
                             Text(

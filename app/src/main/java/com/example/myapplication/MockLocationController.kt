@@ -5,6 +5,13 @@ import android.location.Location
 import android.location.LocationManager
 import android.location.provider.ProviderProperties
 import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import android.util.Log
 
 class MockLocationController(private val context: Context) {
 
@@ -13,7 +20,9 @@ class MockLocationController(private val context: Context) {
 
     private val provider = LocationManager.GPS_PROVIDER
 
-    fun setupMockProvider() {
+    private var mockJob: Job? = null
+
+    private fun setupMockProvider() {
         try {
             locationManager.removeTestProvider(provider)
         } catch (_: Exception) {
@@ -32,9 +41,20 @@ class MockLocationController(private val context: Context) {
         locationManager.setTestProviderEnabled(provider, true)
     }
 
-    fun setMockLocation(latitude: Double, longitude: Double) {
+    fun startMockLocation(latitude: Double, longitude: Double) {
+        stopMockLocation()
+
         setupMockProvider()
 
+        mockJob = CoroutineScope(Dispatchers.Default).launch {
+            while (isActive) {
+                setMockLocationOnce(latitude, longitude)
+                delay(2000)
+            }
+        }
+    }
+
+    private fun setMockLocationOnce(latitude: Double, longitude: Double) {
         val location = Location(provider).apply {
             this.latitude = latitude
             this.longitude = longitude
@@ -45,11 +65,14 @@ class MockLocationController(private val context: Context) {
             this.time = System.currentTimeMillis()
             this.elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
         }
-
         locationManager.setTestProviderLocation(provider, location)
+        Log.d("MockLocation", "send location: $latitude, $longitude")
     }
 
     fun stopMockLocation() {
+        mockJob?.cancel()
+        mockJob = null
+
         try {
             locationManager.removeTestProvider(provider)
         } catch (_: Exception) {
