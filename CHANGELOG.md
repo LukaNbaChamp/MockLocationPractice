@@ -114,3 +114,6 @@ Select mock location app → MockLocationPractice
 - 依照更新頻率計算每次移動距離
 - 每次更新時同步更新目前座標
 - 抵達終點後自動停止
+
+## v0.9.1
+- 因應不同裝置調整介面

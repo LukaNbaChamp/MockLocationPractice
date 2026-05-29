@@ -36,6 +36,8 @@ import android.content.Context
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 
 enum class SimulationMode {
     POINT,
@@ -51,57 +53,46 @@ class MainActivity : ComponentActivity() {
         mockLocationController = MockLocationController(this)
 
         setContent {
-            var coordinateText by mutableStateOf("25.033,121.564")
-            var statusText by mutableStateOf("請輸入座標，例如：25.001,120.002")
+            var coordinateText by mutableStateOf("24.7941252, 121.0130877")
+            var statusText by mutableStateOf("請輸入座標")
             var mockStateText by mutableStateOf("已停止")
             var currentMockCoordinateText by mutableStateOf("-")
             var selectedIntervalMillis by mutableStateOf(2000L)
 
             var simulationMode by mutableStateOf(SimulationMode.POINT)
-            var startCoordinateText by mutableStateOf("25.033,121.564")
-            var endCoordinateText by mutableStateOf("25.034,121.565")
-            var speedText by mutableStateOf("1.2")
+            var startCoordinateText by mutableStateOf("24.7941252, 121.0130877")
+            var endCoordinateText by mutableStateOf("24.7891350, 121.0109270")
+            var speedText by mutableStateOf("5.2")
 
             MaterialTheme {
                 Surface(
                     modifier = Modifier.fillMaxSize()
                 ) {
-                    Box(
+                    Column(
                         modifier = Modifier
                             .fillMaxSize()
-                            .padding(horizontal = 32.dp)
+                            .padding(horizontal = 20.dp, vertical = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Column(
                             modifier = Modifier
+                                .weight(1f)
                                 .fillMaxWidth()
-                                .align(Alignment.TopCenter)
-                                .padding(top = 170.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
+                                .verticalScroll(rememberScrollState()),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             Text(
                                 text = "Mock Location Practice",
                                 style = MaterialTheme.typography.titleLarge
                             )
 
-                            Text(
-                                text = "目前狀態：$mockStateText",
-                                modifier = Modifier.padding(top = 16.dp)
-                            )
-
-                            Text(
-                                text = "目前座標：$currentMockCoordinateText",
-                                modifier = Modifier.padding(top = 8.dp)
-                            )
-
-                            Text(
-                                text = "更新頻率：每 ${selectedIntervalMillis / 1000} 秒",
-                                modifier = Modifier.padding(top = 8.dp)
-                            )
+                            Text(text = "目前狀態：$mockStateText")
+                            Text(text = "目前座標：$currentMockCoordinateText")
+                            Text(text = "更新頻率：每 ${selectedIntervalMillis / 1000} 秒")
 
                             Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(top = 24.dp),
+                                modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Button(
@@ -235,6 +226,11 @@ class MainActivity : ComponentActivity() {
                                     )
                                 }
                             }
+
+                            Text(
+                                text = statusText,
+                                modifier = Modifier.fillMaxWidth()
+                            )
                         }
 
                         OutlinedButton(
@@ -244,8 +240,6 @@ class MainActivity : ComponentActivity() {
                                 statusText = "已停止模擬"
                             },
                             modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 48.dp)
                                 .fillMaxWidth()
                                 .height(56.dp)
                         ) {
@@ -440,7 +434,6 @@ fun PointModeContent(
     Button(
         onClick = onStartClick,
         modifier = Modifier
-            .padding(top = 16.dp)
             .fillMaxWidth()
             .height(56.dp)
     ) {
@@ -462,7 +455,7 @@ fun WalkingModeContent(
         value = startCoordinateText,
         onValueChange = onStartCoordinateTextChange,
         label = { Text("起點座標") },
-        placeholder = { Text("25.033,121.564") },
+        placeholder = { Text("24.7941252, 121.0130877") },
         singleLine = true,
         modifier = Modifier
             .fillMaxWidth()
