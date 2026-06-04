@@ -117,3 +117,21 @@ Select mock location app → MockLocationPractice
 
 ## v0.9.1
 - 因應不同裝置調整介面
+
+## v0.9.2
+- 將原本集中在 MainActivity.kt 的程式碼拆分
+- MainActivity.kt 簡化為 App 入口、初始化 MockLocationController、呼叫主畫面
+- 將 SimulationMode 拆到獨立檔案
+- 將座標解析與格式化邏輯拆到 CoordinateParser
+- 將單點模擬 UI 拆到 PointModeContent
+- 將直線步行 UI 拆到 WalkingModeContent
+- 將主要畫面狀態與流程集中到 MockLocationScreen
+- MockLocationController 保留 mock location 控制邏輯
+
+## v0.9.3
+- 單點模擬座標輸入框右側新增清除按鈕
+- 只有座標輸入框有內容時才顯示清除按鈕
+- 更新頻率由橫向按鈕改為下拉式選單
+- 直線步行速度顯示由 m/s 改為 km/h
+- 預設移動速度改為 19 km/h
+- UI 輸入 km/h，內部送入 MockLocationController 前轉換為 m/s
