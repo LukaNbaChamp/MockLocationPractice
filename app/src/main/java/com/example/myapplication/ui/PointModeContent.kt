@@ -27,6 +27,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+
+import com.example.myapplication.components.ClearableOutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
 @Composable
 fun PointModeContent(
     coordinateText: String,
@@ -37,27 +40,13 @@ fun PointModeContent(
     onPasteClick: () -> Unit,
     onStartClick: () -> Unit
 ) {
-    OutlinedTextField(
+    ClearableOutlinedTextField(
         value = coordinateText,
         onValueChange = onCoordinateTextChange,
-        label = { Text("緯度,經度") },
-        placeholder = { Text("25.001,120.002") },
-        singleLine = true,
-        trailingIcon = {
-            if (coordinateText.isNotEmpty()) {
-                IconButton(
-                    onClick = onClearCoordinateText
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Clear,
-                        contentDescription = "清除座標"
-                    )
-                }
-            }
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 24.dp)
+        labelText = "緯度,經度",
+        placeholderText = "25.001,120.002",
+        keyboardType = KeyboardType.Text,
+        modifier = Modifier.fillMaxWidth()
     )
 
     Text(

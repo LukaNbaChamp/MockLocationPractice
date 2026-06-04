@@ -135,3 +135,8 @@ Select mock location app → MockLocationPractice
 - 直線步行速度顯示由 m/s 改為 km/h
 - 預設移動速度改為 19 km/h
 - UI 輸入 km/h，內部送入 MockLocationController 前轉換為 m/s
+- 新增 `ClearableOutlinedTextField.kt`
+- 將清除按鈕邏輯集中到共用元件
+- 所有輸入框右側在有內容時顯示 X
+- 點擊 X 後清空該輸入框
+- 不使用點擊輸入框自動清空，避免誤刪

@@ -10,6 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 
+import com.example.myapplication.components.ClearableOutlinedTextField
+import androidx.compose.ui.text.input.KeyboardType
 @Composable
 fun WalkingModeContent(
     startCoordinateText: String,
@@ -20,34 +22,32 @@ fun WalkingModeContent(
     onSpeedTextChange: (String) -> Unit,
     onStartWalkingClick: () -> Unit
 ) {
-    OutlinedTextField(
+    ClearableOutlinedTextField(
         value = startCoordinateText,
         onValueChange = onStartCoordinateTextChange,
-        label = { Text("起點座標") },
-        placeholder = { Text("24.7941252, 121.0130877") },
-        singleLine = true,
+        labelText = "起點座標",
+        placeholderText = "24.7941, 121.0130",
+        keyboardType = KeyboardType.Decimal,
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 24.dp)
     )
-
-    OutlinedTextField(
+    ClearableOutlinedTextField(
         value = endCoordinateText,
         onValueChange = onEndCoordinateTextChange,
-        label = { Text("終點座標") },
-        placeholder = { Text("25.034,121.565") },
-        singleLine = true,
+        labelText = "終點座標",
+        placeholderText = "25.034,121.565",
+        keyboardType = KeyboardType.Decimal,
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 12.dp)
     )
 
-    OutlinedTextField(
+    ClearableOutlinedTextField(
         value = speedText,
         onValueChange = onSpeedTextChange,
-        label = { Text("移動速度 km/h") },
-        placeholder = { Text("19") },
-        singleLine = true,
+        labelText = "移動速度 km/h",
+        placeholderText = "19",
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 12.dp)
