@@ -140,3 +140,12 @@ Select mock location app → MockLocationPractice
 - 所有輸入框右側在有內容時顯示 X
 - 點擊 X 後清空該輸入框
 - 不使用點擊輸入框自動清空，避免誤刪
+
+## v1.0.1-fix1：修正停止後 provider 被移除造成閃退
+
+### 問題
+
+在某些操作順序下，直線步行 coroutine 仍持續呼叫 `setTestProviderLocation()`，但 `stopMockLocation()` 已經移除 GPS test provider，導致：
+
+```text
+IllegalArgumentException: gps provider is not a test provider

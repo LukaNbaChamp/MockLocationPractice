@@ -94,7 +94,7 @@ class MockLocationController(private val context: Context) {
         var traveledDistance = 0.0
 
         mockJob = CoroutineScope(Dispatchers.Default).launch {
-            while (isActive) {
+            while (isActive && traveledDistance < totalDistance) {
                 val progress = (traveledDistance / totalDistance).coerceIn(0.0, 1.0)
 
                 val currentLatitude = startLatitude + (endLatitude - startLatitude) * progress
@@ -109,8 +109,8 @@ class MockLocationController(private val context: Context) {
                     break
                 }
 
-                traveledDistance += stepDistance
                 delay(intervalMillis)
+                traveledDistance += stepDistance
             }
         }
     }
@@ -133,17 +133,26 @@ class MockLocationController(private val context: Context) {
     }
 
     private fun setMockLocationOnce(latitude: Double, longitude: Double) {
-        val location = Location(provider).apply {
-            this.latitude = latitude
-            this.longitude = longitude
-            this.accuracy = 5f
-            this.altitude = 0.0
-            this.speed = 0f
-            this.bearing = 0f
-            this.time = System.currentTimeMillis()
-            this.elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+        try {
+            val location = Location(provider).apply {
+                this.latitude = latitude
+                this.longitude = longitude
+                this.accuracy = 5f
+                this.altitude = 0.0
+                this.speed = 0f
+                this.bearing = 0f
+                this.time = System.currentTimeMillis()
+                this.elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+            }
+            locationManager.setTestProviderLocation(provider, location)
+        }catch (e: IllegalArgumentException){
+            // gps provider 已經不是 test provider，通常是停止後 coroutine 還在送位置
+            stopMockLocation()
         }
-        locationManager.setTestProviderLocation(provider, location)
+        catch (e: SecurityException) {
+            // 沒有 mock location 權限或未選此 App 為模擬位置 App
+            stopMockLocation()
+        }
         Log.d("MockLocation", "send location: $latitude, $longitude")
     }
 

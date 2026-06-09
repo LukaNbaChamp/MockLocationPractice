@@ -36,7 +36,10 @@ import com.example.myapplication.MockLocationController
 import com.example.myapplication.model.SimulationMode
 import com.example.myapplication.parser.CoordinateParser
 
-
+import android.content.Intent
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
+import com.example.myapplication.service.MockLocationService
 /*
 - simulationMode
 - coordinateText
@@ -69,6 +72,7 @@ fun MockLocationScreen(
     var speedText by remember { mutableStateOf("19") }
     val context = LocalContext.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
+
 
     Column(
         modifier = Modifier
@@ -160,15 +164,18 @@ fun MockLocationScreen(
                                 try {
                                     val formatted = CoordinateParser.formatCoordinate(latitude, longitude)
 
-                                    mockLocationController.startMockLocation(
-                                        latitude = latitude,
-                                        longitude = longitude,
-                                        intervalMillis = selectedIntervalMillis
-                                    )
+                                    val intent = Intent(context, MockLocationService::class.java).apply {
+                                        action = MockLocationService.ACTION_START_POINT
+                                        putExtra(MockLocationService.EXTRA_LATITUDE, latitude)
+                                        putExtra(MockLocationService.EXTRA_LONGITUDE, longitude)
+                                        putExtra(MockLocationService.EXTRA_INTERVAL_MILLIS, selectedIntervalMillis)
+                                    }
 
-                                    mockStateText = "模擬中"
+                                    ContextCompat.startForegroundService(context, intent)
+
+                                    mockStateText = "背景模擬中"
                                     currentMockCoordinateText = formatted
-                                    statusText = "開始持續模擬：$formatted，每 ${selectedIntervalMillis / 1000} 秒更新一次"
+                                    statusText = "開始單點模擬：$formatted，每 ${selectedIntervalMillis / 1000} 秒更新一次"
 
                                 } catch (e: SecurityException) {
                                     statusText = "權限錯誤：請先在開發人員選項選擇此 App 作為模擬位置 App"
@@ -245,6 +252,9 @@ fun MockLocationScreen(
 
         OutlinedButton(
             onClick = {
+                val stopIntent = Intent(context, MockLocationService::class.java)
+                context.stopService(stopIntent)
+
                 mockLocationController.stopMockLocation()
                 mockStateText = "已停止"
                 statusText = "已停止模擬"
