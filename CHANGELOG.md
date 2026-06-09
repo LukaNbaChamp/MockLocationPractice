@@ -147,5 +147,23 @@ Select mock location app → MockLocationPractice
 
 在某些操作順序下，直線步行 coroutine 仍持續呼叫 `setTestProviderLocation()`，但 `stopMockLocation()` 已經移除 GPS test provider，導致：
 
+
 ```text
 IllegalArgumentException: gps provider is not a test provider
+```
+
+## v1.0.1-ui1：貼上操作與輸入間距調整
+
+### 目標
+
+改善 Pixel 4a 實機測試時的座標輸入效率，減少捲動與重複操作。
+
+### 完成內容
+
+- 將座標貼上按鈕移到輸入框右側
+- 貼上按鈕改為與輸入框同高的方形按鈕
+- 單點模擬與直線步行採用一致的座標輸入排列
+- 直線步行的起點與終點座標皆支援右側貼上按鈕
+- 縮小輸入框之間的垂直間距
+- 單點模擬的「更新並開始模擬」按鈕移到「選擇更新頻率」上方
+- 保留輸入框右側 X 清除功能

@@ -12,54 +12,61 @@ import androidx.compose.ui.unit.dp
 
 import com.example.myapplication.components.ClearableOutlinedTextField
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+
+import com.example.myapplication.components.CoordinateInputRow
+
 @Composable
 fun WalkingModeContent(
     startCoordinateText: String,
     onStartCoordinateTextChange: (String) -> Unit,
+    onPasteStartClick: () -> Unit,
+    onPasteEndClick: () -> Unit,
     endCoordinateText: String,
     onEndCoordinateTextChange: (String) -> Unit,
     speedText: String,
     onSpeedTextChange: (String) -> Unit,
     onStartWalkingClick: () -> Unit
 ) {
-    ClearableOutlinedTextField(
-        value = startCoordinateText,
-        onValueChange = onStartCoordinateTextChange,
-        labelText = "起點座標",
-        placeholderText = "24.7941, 121.0130",
-        keyboardType = KeyboardType.Decimal,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 24.dp)
-    )
-    ClearableOutlinedTextField(
-        value = endCoordinateText,
-        onValueChange = onEndCoordinateTextChange,
-        labelText = "終點座標",
-        placeholderText = "25.034,121.565",
-        keyboardType = KeyboardType.Decimal,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp)
-    )
-
-    ClearableOutlinedTextField(
-        value = speedText,
-        onValueChange = onSpeedTextChange,
-        labelText = "移動速度 km/h",
-        placeholderText = "19",
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(top = 12.dp)
-    )
-
-    Button(
-        onClick = onStartWalkingClick,
-        modifier = Modifier
-            .padding(top = 16.dp)
-            .fillMaxWidth()
-            .height(56.dp)
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("開始直線步行")
+        CoordinateInputRow(
+            value = startCoordinateText,
+            onValueChange = onStartCoordinateTextChange,
+            labelText = "起點座標",
+            placeholderText = "24.794, 121.013",
+            onPasteClick = onPasteStartClick
+        )
+
+        CoordinateInputRow(
+            value = endCoordinateText,
+            onValueChange = onEndCoordinateTextChange,
+            labelText = "終點座標",
+            placeholderText = "23.789, 121.010",
+            onPasteClick = onPasteEndClick
+        )
+
+        ClearableOutlinedTextField(
+            value = speedText,
+            onValueChange = onSpeedTextChange,
+            labelText = "移動速度 km/h",
+            placeholderText = "18",
+            singleLine = true,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(64.dp)
+        )
+
+        Button(
+            onClick = onStartWalkingClick,
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(56.dp)
+        ) {
+            Text("開始直線步行")
+        }
     }
 }

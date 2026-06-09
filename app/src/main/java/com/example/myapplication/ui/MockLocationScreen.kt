@@ -87,7 +87,7 @@ fun MockLocationScreen(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState()),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
                 text = "Mock Location Practice",
@@ -195,6 +195,44 @@ fun MockLocationScreen(
                         onEndCoordinateTextChange = { endCoordinateText = it },
                         speedText = speedText,
                         onSpeedTextChange = { speedText = it },
+                        onPasteStartClick = {
+                            val clipboardText = getClipboardText(context)
+
+                            if (clipboardText == null) {
+                                statusText = "剪貼簿沒有文字"
+                            } else {
+                                val result = CoordinateParser.parseCoordinate(clipboardText)
+
+                                if (result == null) {
+                                    statusText = "剪貼簿格式錯誤"
+                                } else {
+                                    startCoordinateText = CoordinateParser.formatCoordinate(
+                                        result.first,
+                                        result.second
+                                    )
+                                    statusText = "已貼上起點座標"
+                                }
+                            }
+                        },
+                        onPasteEndClick = {
+                            val clipboardText = getClipboardText(context)
+
+                            if (clipboardText == null) {
+                                statusText = "剪貼簿沒有文字"
+                            } else {
+                                val result = CoordinateParser.parseCoordinate(clipboardText)
+
+                                if (result == null) {
+                                    statusText = "剪貼簿格式錯誤"
+                                } else {
+                                    endCoordinateText = CoordinateParser.formatCoordinate(
+                                        result.first,
+                                        result.second
+                                    )
+                                    statusText = "已貼上終點座標"
+                                }
+                            }
+                        },
                         onStartWalkingClick = {
                             val start = CoordinateParser.parseCoordinate(startCoordinateText)
                             val end = CoordinateParser.parseCoordinate(endCoordinateText)
@@ -216,7 +254,7 @@ fun MockLocationScreen(
 
                                 mockStateText = "步行模擬中"
                                 currentMockCoordinateText = CoordinateParser.formatCoordinate(startLat, startLng)
-                                statusText = "開始移動 速度 \${speedKmPerHour} km/h"
+                                statusText = "開始移動 速度 ${speedKmPerHour} km/h"
 
                                 mockLocationController.startWalkingSimulation(
                                     startLatitude = startLat,
