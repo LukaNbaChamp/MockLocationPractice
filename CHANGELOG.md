@@ -153,9 +153,6 @@ IllegalArgumentException: gps provider is not a test provider
 ```
 
 ## v1.0.1-ui1：貼上操作與輸入間距調整
-
-### 目標
-
 改善 Pixel 4a 實機測試時的座標輸入效率，減少捲動與重複操作。
 
 ### 完成內容
@@ -167,3 +164,18 @@ IllegalArgumentException: gps provider is not a test provider
 - 縮小輸入框之間的垂直間距
 - 單點模擬的「更新並開始模擬」按鈕移到「選擇更新頻率」上方
 - 保留輸入框右側 X 清除功能
+
+
+## v1.0.2：直線步行 Foreground Service 化與來回折返
+
+### 完成內容
+
+- 新增直線步行 Service action
+- UI 按下「開始直線步行」後改為啟動 `MockLocationService`
+- Service 接收起點、終點、速度、更新頻率與折返設定
+- 直線步行位置更新由 Service 內部 coroutine 執行
+- App 切到背景後仍可持續直線移動
+- 新增「抵達後來回折返」選項
+- 關閉折返時：起點 → 終點 → 結束模擬
+- 開啟折返時：起點 → 終點 → 起點 → 終點，直到手動停止
+- 停止模擬時取消 Service job 並移除 test provider

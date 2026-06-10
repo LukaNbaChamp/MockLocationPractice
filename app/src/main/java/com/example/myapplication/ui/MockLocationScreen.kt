@@ -70,9 +70,9 @@ fun MockLocationScreen(
     var startCoordinateText by remember { mutableStateOf("24.7941252, 121.0130877") }
     var endCoordinateText by remember { mutableStateOf("24.7891350, 121.0109270") }
     var speedText by remember { mutableStateOf("19") }
+    var isRoundTrip by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
-
 
     Column(
         modifier = Modifier
@@ -214,6 +214,8 @@ fun MockLocationScreen(
                                 }
                             }
                         },
+                        isRoundTrip = isRoundTrip,
+                        onRoundTripChange = { isRoundTrip = it },
                         onPasteEndClick = {
                             val clipboardText = getClipboardText(context)
 
@@ -256,26 +258,27 @@ fun MockLocationScreen(
                                 currentMockCoordinateText = CoordinateParser.formatCoordinate(startLat, startLng)
                                 statusText = "開始移動 速度 ${speedKmPerHour} km/h"
 
-                                mockLocationController.startWalkingSimulation(
-                                    startLatitude = startLat,
-                                    startLongitude = startLng,
-                                    endLatitude = endLat,
-                                    endLongitude = endLng,
-                                    speedMetersPerSecond = speedMetersPerSecond,
-                                    intervalMillis = selectedIntervalMillis,
-                                    onLocationUpdated = { lat, lng ->
-                                        mainHandler.post {
-                                            currentMockCoordinateText = CoordinateParser.formatCoordinate(lat, lng)
-                                        }
-                                    },
-                                    onArrived = {
-                                        mainHandler.post {
-                                            mockStateText = "已抵達"
-                                            currentMockCoordinateText = CoordinateParser.formatCoordinate(endLat, endLng)
-                                            statusText = "已抵達終點：${CoordinateParser.formatCoordinate(endLat, endLng)}"
-                                        }
-                                    }
-                                )
+                                val intent = Intent(context, MockLocationService::class.java).apply {
+                                    action = MockLocationService.ACTION_START_WALKING
+
+                                    putExtra(MockLocationService.EXTRA_START_LATITUDE, startLat)
+                                    putExtra(MockLocationService.EXTRA_START_LONGITUDE, startLng)
+                                    putExtra(MockLocationService.EXTRA_END_LATITUDE, endLat)
+                                    putExtra(MockLocationService.EXTRA_END_LONGITUDE, endLng)
+                                    putExtra(MockLocationService.EXTRA_SPEED_METERS_PER_SECOND, speedMetersPerSecond)
+                                    putExtra(MockLocationService.EXTRA_INTERVAL_MILLIS, selectedIntervalMillis)
+                                    putExtra(MockLocationService.EXTRA_IS_ROUND_TRIP, isRoundTrip)
+                                }
+
+                                ContextCompat.startForegroundService(context, intent)
+
+                                mockStateText = "步行模擬中"
+                                currentMockCoordinateText = CoordinateParser.formatCoordinate(startLat, startLng)
+                                statusText = if (isRoundTrip) {
+                                    "開始直線步行模擬：來回折返"
+                                } else {
+                                    "開始直線步行模擬：抵達終點後結束"
+                                }
                             }
                         }
                     )

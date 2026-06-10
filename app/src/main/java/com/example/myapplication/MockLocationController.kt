@@ -45,6 +45,11 @@ class MockLocationController(private val context: Context) {
         locationManager.setTestProviderEnabled(provider, true)
     }
 
+    fun setMockLocation(latitude: Double, longitude: Double) {
+        setupMockProvider()
+        setMockLocationOnce(latitude, longitude)
+    }
+
     fun startMockLocation(
         latitude: Double,
         longitude: Double,

@@ -3,30 +3,38 @@ package com.example.myapplication.ui
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
+
 import androidx.compose.material3.Button
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
+
 import androidx.compose.runtime.Composable
+
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.Alignment
 
 import com.example.myapplication.components.ClearableOutlinedTextField
-import androidx.compose.ui.text.input.KeyboardType
+import com.example.myapplication.components.CoordinateInputRow
+
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 
-import com.example.myapplication.components.CoordinateInputRow
 
 @Composable
 fun WalkingModeContent(
     startCoordinateText: String,
     onStartCoordinateTextChange: (String) -> Unit,
     onPasteStartClick: () -> Unit,
-    onPasteEndClick: () -> Unit,
     endCoordinateText: String,
     onEndCoordinateTextChange: (String) -> Unit,
+    onPasteEndClick: () -> Unit,
     speedText: String,
     onSpeedTextChange: (String) -> Unit,
+    isRoundTrip: Boolean,
+    onRoundTripChange: (Boolean) -> Unit,
     onStartWalkingClick: () -> Unit
 ) {
     Column(
@@ -67,6 +75,19 @@ fun WalkingModeContent(
                 .height(56.dp)
         ) {
             Text("開始直線步行")
+        }
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text("抵達後來回折返")
+
+            Switch(
+                checked = isRoundTrip,
+                onCheckedChange = onRoundTripChange
+            )
         }
     }
 }
