@@ -60,17 +60,17 @@ import com.example.myapplication.service.MockLocationService
 fun MockLocationScreen(
     mockLocationController: MockLocationController
 ) {
-    var coordinateText by remember { mutableStateOf("24.7941252, 121.0130877") }
+    var coordinateText by remember { mutableStateOf("24.7941, 121.0130") }
     var statusText by remember { mutableStateOf("請輸入座標") }
     var mockStateText by remember { mutableStateOf("已停止") }
     var currentMockCoordinateText by remember { mutableStateOf("-") }
     var selectedIntervalMillis by remember { mutableStateOf(2000L) }
 
     var simulationMode by remember { mutableStateOf(SimulationMode.POINT) }
-    var startCoordinateText by remember { mutableStateOf("24.7941252, 121.0130877") }
-    var endCoordinateText by remember { mutableStateOf("24.7891350, 121.0109270") }
-    var speedText by remember { mutableStateOf("19") }
-    var isRoundTrip by remember { mutableStateOf(false) }
+    var startCoordinateText by remember { mutableStateOf("24.8141, 120.9709") }
+    var endCoordinateText by remember { mutableStateOf("24.7713, 121.0511") }
+    var speedText by remember { mutableStateOf("18") }
+    var isRoundTrip by remember { mutableStateOf(true) }
     val context = LocalContext.current
     val mainHandler = remember { Handler(Looper.getMainLooper()) }
 
